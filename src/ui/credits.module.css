@@ -1,4 +1,4 @@
-/* Credit distribution chart, batch details, and the expiry ring popover. */
+/* Credit distribution chart, batch details, and the credit details popover. */
 
 .chart {
   margin: 8px 0 6px;
@@ -60,99 +60,172 @@
   border-bottom: 0;
 }
 
-.ringTrigger {
-  display: inline-grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  padding: 2px;
-  border: 0;
-  border-radius: 50%;
-  corner-shape: round;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
+/* The credits reading is a text trigger styled like the composer statistic
+   pills: borderless at rest, filled on hover and while its dialog is open. */
+.root {
+  display: inline-flex;
   flex: none;
+  min-width: 0;
 }
 
-.ringTrigger:focus-visible {
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 1px 8px;
+  border: none;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.trigger[aria-expanded="true"] {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-secondary);
+}
+
+@media (hover: hover) {
+  .trigger:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+    color: var(--dsw-alias-label-secondary);
+  }
+}
+
+.trigger:focus-visible {
   outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
   outline-offset: 2px;
 }
 
-.ringMini {
-  position: relative;
-  display: block;
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  corner-shape: round;
-  box-shadow: 0 0 7px rgba(129, 140, 248, 0.19);
-}
-
-.ringMini::after {
-  content: "";
-  position: absolute;
-  inset: 4px;
-  border-radius: 50%;
-  corner-shape: round;
-  background: var(--dsw-alias-bg-layer-1, #fff);
-}
-
-.bubbleVisual {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-  margin: 12px 0;
-}
-
-.bigRing {
-  display: grid;
-  place-items: center;
-  width: 104px;
-  height: 104px;
-  flex: none;
-  border-radius: 50%;
-  corner-shape: round;
-}
-
-.ringCenter {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 82px;
-  height: 82px;
-  border-radius: 50%;
-  corner-shape: round;
-  background: var(--dsw-alias-bg-layer-1, #fff);
-}
-
-.ringAmount {
-  font-size: 17px;
-  line-height: 1.4;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.ringCaption {
+/* Same surface, elevation, type scale and CSS-anchor placement as the official
+   DSH session-stat dialog. */
+.panel {
+  position: fixed;
+  z-index: 1100;
+  box-sizing: border-box;
+  width: min(420px, calc(100vw - 24px));
+  padding: 14px;
+  border: 0;
+  border-radius: var(--dsw-radius-lg);
+  background: var(--dsw-specific-menu);
+  backdrop-filter: var(--dsw-menu-backdrop-filter);
+  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);
+  box-shadow: var(--dsw-elevation-prominent);
   color: var(--dsw-alias-label-secondary);
-  font-size: 11px;
-  line-height: 16px;
-}
-
-.bubbleLegend {
-  display: grid;
-  gap: 6px;
   font-size: 12px;
   line-height: 18px;
+  cursor: default;
+  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));
+  overflow-x: hidden;
+  overflow-y: auto;
+  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  position-area: none;
+  /* Linear anchor insets as in stat-dialog: anchor() outputs stay length-like for scroll compensation. */
+  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  bottom: calc(anchor(top) + 8px);
+  left: anchor(left);
+  right: 12px;
+  position-try-fallbacks: --dsh-credit-window, --dsh-credit-opposite, --dsh-credit-wide-opposite, --dsh-credit-tall, --dsh-credit-viewport;
+  align-self: end;
+  justify-self: start;
+  height: fit-content;
+  min-height: 0;
+  margin: 0;
 }
 
-.legendRow {
+.panelHeader {
   display: flex;
-  align-items: center;
-  gap: 6px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.panelTitle {
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.dialogOwner {
+  min-width: 0;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  line-height: 18px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.titleRule {
+  margin-bottom: 10px;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.summaryBlock {
+  margin-bottom: 12px;
+}
+
+.summaryTotal {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.summaryLabel {
+  color: var(--dsw-alias-label-secondary);
+}
+
+.summaryAmount {
+  color: var(--dsw-alias-label-primary);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.summaryGroups {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 0.5px solid var(--dsw-alias-border-l4);
+}
+
+.summaryRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.summaryRow dt {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.summaryRow dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.summaryEmpty {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 0.5px solid var(--dsw-alias-border-l4);
+  color: var(--dsw-alias-label-tertiary);
 }
 
 .upcoming {
@@ -202,14 +275,45 @@
   line-height: 16px;
 }
 
-.detailsDialog {
-  width: min(460px, 100%);
+/* Fallbacks mirror DSH stat-dialog: above trigger, below it, then inside the window. */
+@position-try --dsh-credit-window {
+  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  bottom: calc(anchor(top) + 8px);
+  left: 12px;
+  right: 12px;
+  margin: 0;
+  align-self: safe end;
+  justify-self: safe end;
 }
 
-.dialogOwner {
-  display: block;
-  margin-bottom: 4px;
-  color: var(--dsw-alias-label-secondary);
-  font-size: 12px;
-  line-height: 18px;
+@position-try --dsh-credit-opposite {
+  top: calc(anchor(bottom) + 8px);
+  bottom: 12px;
+  align-self: start;
+}
+
+@position-try --dsh-credit-wide-opposite {
+  top: calc(anchor(bottom) + 8px);
+  bottom: 12px;
+  left: 12px;
+  right: 12px;
+  align-self: start;
+  justify-self: safe end;
+}
+
+@position-try --dsh-credit-tall {
+  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  bottom: 12px;
+  left: anchor(left);
+  right: 12px;
+  margin: 0;
+  align-self: safe start;
+  justify-self: start;
+}
+
+@position-try --dsh-credit-viewport {
+  inset: max(12px, var(--dsh-frame-overlay-top, 12px)) 12px 12px;
+  margin: 0;
+  align-self: safe start;
+  justify-self: safe end;
 }

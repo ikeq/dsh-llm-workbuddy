@@ -18,7 +18,7 @@ import { accountLabels, apiKeyLabels } from "../labels.ts";
 import type { AuthStatus } from "../../shared/api.ts";
 import { ConfirmDialog, type ConfirmRequest } from "../controls.tsx";
 import { isModLensWorkBuddyProvider, isWorkBuddyProvider } from "../../shared/provider.ts";
-import { CreditExpiryRing } from "./CreditExpiryRing.tsx";
+import { CreditDetailsPopover } from "./CreditDetailsPopover.tsx";
 import css from "../composer-dock.module.css";
 
 export type ComposerDockProps = PropsRuntime<"conversation.composer.dock"> & PropsLocale<"llmWorkbuddy">;
@@ -26,8 +26,10 @@ export type ComposerDockProps = PropsRuntime<"conversation.composer.dock"> & Pro
 export function CreditsDock({
   sessionId,
   useProjection,
+  useDocumentPortal,
   t,
 }: ComposerDockProps) {
+  const Portal = useDocumentPortal();
   let selection: ModelSelectionShape | null | undefined;
   try {
     selection = typeof useProjection === "function"
@@ -195,17 +197,6 @@ export function CreditsDock({
         : state.creditError
           ? t("credits.unavailable")
           : t("credits.empty");
-  const today = state.todayUsage;
-  const usageText = today?.synced === true
-    ? t("credits.usageValue", {
-      count: Number.isFinite(Number(today.count)) ? Number(today.count) : 0,
-      used: formatCredits(today.used),
-    })
-    : state.creditLoading
-      ? t("credits.usageLoading")
-      : state.todayUsageError
-        ? t("credits.usageUnavailable")
-        : t("credits.usageEmpty");
   const activeAccount = Array.isArray(state.accounts)
     ? state.accounts.find((account) => account.id === state.activeAccountId)
     : undefined;
@@ -269,7 +260,6 @@ export function CreditsDock({
   const title = [
     activeAccount ? t("account.current", { account: accountText(activeAccount, accountL) }) : "",
     state.creditError,
-    state.todayUsageError,
   ].filter(Boolean).join("；") || undefined;
 
   return (
@@ -284,26 +274,19 @@ export function CreditsDock({
     >
       {sessionControls}
       {state.mode === "token"
-        ? (
-          <span className={css.statGroup}>
-            {creditsText}
-            {!state.creditLoading && !state.unlimited
-              ? (
-                <CreditExpiryRing
-                  t={t}
-                  segments={state.segments}
-                  credits={state.credits}
-                  creditError={state.creditError}
-                  accountName={activeAccount ? accountText(activeAccount, accountL) : ""}
-                />
-              )
-              : null}
-          </span>
-        )
-        : null}
-      {state.mode === "token" ? <span className={css.separator} aria-hidden="true">·</span> : null}
-      {state.mode === "token"
-        ? <span>{usageText}</span>
+        ? (!state.creditLoading && !state.unlimited
+          ? (
+            <CreditDetailsPopover
+              t={t}
+              Portal={Portal}
+              label={creditsText}
+              segments={state.segments}
+              credits={state.credits}
+              creditError={state.creditError}
+              accountName={activeAccount ? accountText(activeAccount, accountL) : ""}
+            />
+          )
+          : <span className={css.creditsText}>{creditsText}</span>)
         : <span>{t("dock.apiKeyLabel")}</span>}
       {modlens
         ? (

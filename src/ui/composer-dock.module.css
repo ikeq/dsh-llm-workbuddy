@@ -62,29 +62,29 @@
   max-width: 190px;
 }
 
-.inlineButton {
+/* The official Button brings md-size padding and a 36px minimum box. This
+   inline undo action is intentionally borderless text, not a toolbar control;
+   the trailing selector gives it the feature class precedence over Button. */
+.inlineButton.inlineButton {
+  min-height: 0;
+  height: auto;
   padding: 0 2px;
-  border: 0;
   border-radius: var(--dsw-radius-xs, 4px);
   background: transparent;
   color: inherit;
-  font: inherit;
   font-size: 12px;
   line-height: inherit;
   text-decoration: underline;
-  cursor: pointer;
 }
 
-.inlineButton:focus-visible {
+.inlineButton.inlineButton:focus-visible {
   outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
   outline-offset: 1px;
 }
 
-.statGroup {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
+.creditsText {
+  padding: 1px 8px;
+  white-space: nowrap;
 }
 
 .separator {

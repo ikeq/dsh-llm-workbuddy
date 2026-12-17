@@ -52,8 +52,6 @@ test("余额到期摘要合并同一时刻积分，未知时间不显示1970，�
   assert.match(helpers.expiryDate(now),/8:00:00/);assert.equal(helpers.expiryDate(null),'到期时间未知');
   const groups=helpers.creditDistribution([{remaining:5,expiresAt:now+1000},{remaining:8,expiresAt:now+5*86400000},{remaining:10,expiresAt:now+10*86400000},{remaining:3,expiresAt:null}],now);
   assert.deepEqual(Array.from(groups,g=>g.value),[5,8,10,3]);
-  assert.match(helpers.creditRingBackground([]),/100%/);
-  assert.match(helpers.creditRingBackground([{remaining:10,expiresAt:null}]),/#94a3b8 0% 100%/);
 });
 
 test("插件启动签到使用全部保存账号并保持选择不变，接口拒绝外部来源，卸载停止计时器", async () => {

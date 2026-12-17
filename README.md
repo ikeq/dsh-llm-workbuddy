@@ -32,11 +32,9 @@
 
 ![账号管理与模型配置](https://raw.githubusercontent.com/Axiaohungry/dsh-llm-workbuddy/main/docs/images/settings-1.4.0.jpg)
 
-### 输入区积分圆环
+### 输入区剩余积分
 
-积分右侧的小圆环支持悬停、聚焦或点击展开，卡片内可查看完整分布和各批次到期明细。
-
-![积分圆环与到期明细](https://raw.githubusercontent.com/Axiaohungry/dsh-llm-workbuddy/main/docs/images/credit-ring-1.4.0.jpg)
+输入区只显示一行“Remaining credits: xxx”（中文界面为“剩余积分：xxx”）。点击这段文字打开 DSH 风格锚定面板，可查看积分到期分布和各批次到期明细；再次点击、点击外部或按 Esc 关闭。
 
 ### 下拉框与选项列表
 
@@ -141,7 +139,7 @@ API Key 模式不显示账号令牌积分。
 - 当天已成功的账号跳过，失败可点击“签到 / 重试”，也可“全部签到”。
 - 点击“刷新全部余额”更新各账号积分；展开“积分批次与到期时间”查看数量、具体日期及倒计时。
 - 企业账号不支持签到时会显示原因，仍可查看余额；API Key 不支持账号签到。
-- 输入区“剩余积分”右侧提供小圆环：悬停、键盘聚焦或点击可查看大圆环和各批次到期明细；支持滚动、Esc 关闭。
+- 输入区只显示“Remaining credits: xxx”（中文界面“剩余积分：xxx”）；点击该文本打开 DSH 风格锚定面板，查看积分到期分布和各批次到期明细；支持滚动，点击外部或按 Esc 关闭。
 - 到期时间以服务端数据为准，未知时间明确标注；“今日已签到”不会推算本次奖励数量。
 
 ### 6. 全 DSH 用量统计
@@ -161,7 +159,7 @@ API Key 模式不显示账号令牌积分。
 客户端界面已整体重写为 DSH 官方推荐的客户端插件架构：
 
 - 界面源码位于 `src/ui/`，使用 TypeScript/TSX 与 React 函数组件；入口 `src/ui/index.ts` 导出 `inject = ["slots", "locale"]` 与 `apply(ctx)`。
-- 通过官方 Slot 注册界面：`settings.models.provider-card`（注册键 `llm-pi-ai` 与 `llm-workbuddy`，组件按 provider id 过滤 `workbuddy-cn` / `codebuddy-cn`）、`plugins.detail.section`（插件详情页，支持 bundle 与 row 页面）、`conversation.composer.dock`（积分、到期圆环与当前会话凭据控制）、`conversation.input.dock`（新会话默认凭证选择器）。
+- 通过官方 Slot 注册界面：`settings.models.provider-card`（注册键 `llm-pi-ai` 与 `llm-workbuddy`，组件按 provider id 过滤 `workbuddy-cn` / `codebuddy-cn`）、`plugins.detail.section`（插件详情页，支持 bundle 与 row 页面）、`conversation.composer.dock`（剩余积分、到期明细面板与当前会话凭据控制）、`conversation.input.dock`（新会话默认凭证选择器）。
 - 界面控件复用已发布的 `@deepseek-ai/dsh-client-ui-primitives`：`Button`、`Input`、`Checkbox`、`Switch`、`SegmentedControl`、`Pill`、`DisclosureRow`、`Tag`、`Tooltip`、`Modal` 及官方图标；下拉框沿用官方设置页的原生 `select` 样式。样式使用 `*.module.css` 与 `--dsw-*` 主题变量；不再注入全局 `<style>`，不使用 `!important` 覆盖官方类名，不再通过 `MutationObserver` 劫持官方输入框或 dock 布局。
 - 文案通过 `@deepseek-ai/dsh-client-locale` 注册 `zh` / `en` 字典（命名空间 `llmWorkbuddy`），插件显示元数据位于 `locale/zh.json` 与 `locale/en.json`。
 - 数据请求使用现有 Host 路由 `/dsh-llm-workbuddy/auth/*` 与 `/dsh-llm-workbuddy/usage`。路由常量、provider id、凭据引用和环境变量名统一放在 `src/shared/`。

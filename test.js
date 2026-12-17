@@ -417,6 +417,7 @@ test("客户端兼容包装 Provider 并将 WorkBuddy 用量并入统计行", ()
   const formatSource = readFileSync(new URL("./src/ui/format.ts", import.meta.url), "utf8");
   const locales = readFileSync(new URL("./src/ui/locales.ts", import.meta.url), "utf8");
   const dock = readFileSync(new URL("./src/ui/components/CreditsDock.tsx", import.meta.url), "utf8");
+  const creditDetails = readFileSync(new URL("./src/ui/components/CreditDetailsPopover.tsx", import.meta.url), "utf8");
   const pending = readFileSync(new URL("./src/ui/components/NewSessionCredential.tsx", import.meta.url), "utf8");
   const detail = readFileSync(new URL("./src/ui/components/PluginDetails.tsx", import.meta.url), "utf8");
   const bundle = readFileSync(new URL("./dist/client.js", import.meta.url), "utf8");
@@ -427,6 +428,13 @@ test("客户端兼容包装 Provider 并将 WorkBuddy 用量并入统计行", ()
   assert.match(formatSource, /isModLensWorkBuddyProvider/);
   assert.match(readFileSync(new URL("./src/shared/provider.ts", import.meta.url), "utf8"), /export function isWorkBuddyProvider/);
   assert.match(dock, /data-workbuddy-modlens-hint/);
+  assert.match(dock, /<CreditDetailsPopover[\s\S]*?label=\{creditsText\}/);
+  assert.doesNotMatch(dock, /credits\.usage|usageText/);
+  assert.match(creditDetails, /aria-haspopup="dialog"/);
+  assert.match(creditDetails, /aria-expanded=\{open\}/);
+  assert.match(creditDetails, /role="dialog"/);
+  assert.match(creditDetails, /useDismissOnOutsidePointer/);
+  assert.doesNotMatch(creditDetails, /Modal|bigRing|ringMini|credits\.ring|creditRingBackground/);
   assert.match(locales, /出现 429 时请检查视觉引擎与额度/);
   assert.match(locales, /会话级账号\/API Key/);
   assert.match(locales, /新会话默认凭证/);

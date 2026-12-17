@@ -132,19 +132,6 @@ export function creditDistribution(segments: CreditSegment[] | null | undefined,
   return groups;
 }
 
-export function creditRingBackground(segments: CreditSegment[] | null | undefined): string {
-  const groups = creditDistribution(segments).filter((group) => group.value > 0);
-  const total = groups.reduce((sum, group) => sum + group.value, 0);
-  if (!total) return "conic-gradient(#94a3b8 0% 100%)";
-  let start = 0;
-  return "conic-gradient(" + groups.map((group, index) => {
-    const end = index === groups.length - 1 ? 100 : start + group.value / total * 100;
-    const part = `${group.color} ${start}% ${end}%`;
-    start = end;
-    return part;
-  }).join(", ") + ")";
-}
-
 export function compactTokens(value: unknown): string {
   const n = Number(value) || 0;
   if (n < 10_000) return formatCredits(n);
