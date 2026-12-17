@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { resolveRetryPolicy } from "@deepseek-ai/dsh-llm";
 import { readFileSync } from "node:fs";
+import { parseDocument } from "yaml";
 import { __testing, apply } from "./index.js";
 import {
   workBuddyApiKeyEntries,
@@ -397,6 +398,19 @@ test("旧版接管 pi-ai，新版保留内置 pi-ai 供自定义 Provider 使用
   assert.equal(disabled({ get: () => undefined }, host("0.1.8")), true);
 });
 
+test("插件模块名在 package.json、cordis.patch.yml 与客户端产物中保持一致", () => {
+  const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
+  const patch = parseDocument(readFileSync(new URL("./cordis.patch.yml", import.meta.url), "utf8"));
+  assert.equal(patch.errors.length, 0);
+  const insertedEntries = (patch.toJS() ?? [])
+    .flatMap((layer) => (Array.isArray(layer?.insert) ? layer.insert : []));
+  const workBuddyEntry = insertedEntries.find((entry) => entry?.id === "llm-workbuddy");
+  assert.equal(workBuddyEntry?.name, pkg.name, "cordis.patch.yml 中 llm-workbuddy 的模块名必须与 package.json 的 name 一致");
+  const bundle = readFileSync(new URL("./lib/client.js", import.meta.url), "utf8");
+  assert.ok(bundle.includes(`id: ${JSON.stringify(pkg.name)}`), "lib/client.js 的 ModuleLoader id 必须与 package.json 的 name 一致");
+  assert.ok(bundle.includes(`PACKAGE_NAME = ${JSON.stringify(pkg.name)}`), "lib/client.js 的 PACKAGE_NAME 必须与 package.json 的 name 一致");
+});
+
 test("客户端兼容包装 Provider 并将 WorkBuddy 用量并入统计行", () => {
   const indexSource = readFileSync(new URL("./src/client/index.ts", import.meta.url), "utf8");
   const formatSource = readFileSync(new URL("./src/client/format.ts", import.meta.url), "utf8");
@@ -407,6 +421,7 @@ test("客户端兼容包装 Provider 并将 WorkBuddy 用量并入统计行", ()
   const bundle = readFileSync(new URL("./lib/client.js", import.meta.url), "utf8");
   const index = readFileSync(new URL("./index.js", import.meta.url), "utf8");
   const web = readFileSync(new URL("./workbuddy-web.js", import.meta.url), "utf8");
+  const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
   assert.match(formatSource, /WORKBUDDY_PROVIDER_PATTERN/);
   assert.match(formatSource, /export function isWorkBuddyProvider/);
   assert.match(formatSource, /isModLensWorkBuddyProvider/);
@@ -426,7 +441,7 @@ test("客户端兼容包装 Provider 并将 WorkBuddy 用量并入统计行", ()
   assert.doesNotMatch(bundle, /data-composer-seat/);
   assert.match(indexSource, /ctx\.slots\.inject\("plugins\.detail\.section"/);
   assert.match(detail, /subject\.kind === "bundle" \|\| subject\.kind === "row"/);
-  assert.match(detail, /PACKAGE_NAME = "@axiaohungry\/dsh-llm-workbuddy"/);
+  assert.ok(detail.includes(`PACKAGE_NAME = ${JSON.stringify(pkg.name)}`));
   assert.match(bundle, /data-workbuddy-new-session-selector/);
   assert.match(index, /const legacyAdapter = typeof adapter\.prepareCall !== "function"/);
   assert.match(index, /adapter\.prepareCall = async \(provider, model, signal\)/);

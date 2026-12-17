@@ -4,7 +4,7 @@ import type {} from "@deepseek-ai/dsh-client-ui-plugin-manager/client";
 import type {} from "../locales.ts";
 import { WorkBuddySettings } from "./WorkBuddySettings.tsx";
 
-export const PACKAGE_NAME = "@axiaohungry/dsh-llm-workbuddy";
+export const PACKAGE_NAME = "@ikeq/dsh-llm-workbuddy";
 
 export type PluginDetailsProps = PropsRuntime<"plugins.detail.section"> & PropsLocale<"llmWorkbuddy">;
 

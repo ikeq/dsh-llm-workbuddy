@@ -1,10 +1,10 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const PACKAGE_NAME = "@axiaohungry/dsh-llm-workbuddy";
+const PACKAGE_NAME = JSON.parse(await readFile(path.join(root, "package.json"), "utf8")).name;
 const STYLE_PATH = "src/client/workbuddy.css";
 
 const result = await build({

@@ -60,13 +60,13 @@ DSH 升级到新版本系列后，请先确认插件兼容性。旧版 `0.1.x` /
 在 **设置 → 插件 → 添加插件** 中安装：
 
 ```text
-@axiaohungry/dsh-llm-workbuddy
+@ikeq/dsh-llm-workbuddy
 ```
 
 也可以在终端执行，更新时使用同一条命令：
 
 ```powershell
-dsh plugin --profile desktop add @axiaohungry/dsh-llm-workbuddy@latest
+dsh plugin --profile desktop add @ikeq/dsh-llm-workbuddy@latest
 ```
 
 ### Web / Headless
@@ -74,13 +74,13 @@ dsh plugin --profile desktop add @axiaohungry/dsh-llm-workbuddy@latest
 一键安装或更新这两个 Profile：
 
 ```powershell
-npx --yes @axiaohungry/dsh-llm-workbuddy@latest install
+npx --yes @ikeq/dsh-llm-workbuddy@latest install
 ```
 
 仅安装 Web Profile：
 
 ```powershell
-dsh plugin --profile web add @axiaohungry/dsh-llm-workbuddy@latest
+dsh plugin --profile web add @ikeq/dsh-llm-workbuddy@latest
 ```
 
 **安装或更新后，完整退出并重新启动 DSH。** 只刷新页面不会完成更新。
@@ -179,7 +179,7 @@ npm run check       # 类型检查 + 构建 + 现有测试 + CLI 自检
 
 ```js
 window.__ModuleLoader__.load({
-  id: "@axiaohungry/dsh-llm-workbuddy",
+  id: "@ikeq/dsh-llm-workbuddy",
   factory: (require) => { /* 编译后的 CJS 模块，导出 apply/inject */ },
   meta: () => ({ stylesheets: { "src/client/workbuddy.css": { text: () => "..." } } }),
 });
@@ -257,13 +257,13 @@ modlens doctor --json
 桌面 Profile：
 
 ```powershell
-dsh plugin --profile desktop remove @axiaohungry/dsh-llm-workbuddy
+dsh plugin --profile desktop remove @ikeq/dsh-llm-workbuddy
 ```
 
 Web / Headless 安装器：
 
 ```powershell
-npx --yes @axiaohungry/dsh-llm-workbuddy@latest uninstall
+npx --yes @ikeq/dsh-llm-workbuddy@latest uninstall
 ```
 
 卸载后重启 DSH。安装器默认保留凭据，便于后续重新安装。

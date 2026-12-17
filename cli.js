@@ -20,9 +20,10 @@ import {
   upsertWorkBuddySession,
 } from "./workbuddy-auth.js";
 
-const PACKAGE = "@axiaohungry/dsh-llm-workbuddy";
-const LEGACY_PACKAGES = ["dsh-llm-workbuddy", "dsh-llm-codebuddy"];
-const PACKAGE_VERSION = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")).version;
+const PACKAGE_JSON = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
+const PACKAGE = PACKAGE_JSON.name;
+const LEGACY_PACKAGES = ["@axiaohungry/dsh-llm-workbuddy", "dsh-llm-workbuddy", "dsh-llm-codebuddy"];
+const PACKAGE_VERSION = PACKAGE_JSON.version;
 const PACKAGE_SPEC = `${PACKAGE}@${PACKAGE_VERSION}`;
 const PROVIDER_PATH = ["llm-pi-ai", "providers", "workbuddy-cn"];
 const LEGACY_PROVIDER_PATH = ["llm-pi-ai", "providers", "codebuddy-cn"];
@@ -244,6 +245,20 @@ function uninstall(home = dshHome()) {
 function selfTest() {
   const root = mkdtempSync(join(tmpdir(), "dsh-workbuddy-cli-"));
   try {
+    const patchFile = new URL("./cordis.patch.yml", import.meta.url);
+    const patchDocument = parseDocument(readFileSync(patchFile, "utf8"));
+    if (patchDocument.errors.length) {
+      throw new Error(`cordis.patch.yml 解析失败：${patchDocument.errors[0].message}`);
+    }
+    const insertedEntries = (patchDocument.toJS() ?? [])
+      .flatMap((layer) => (Array.isArray(layer?.insert) ? layer.insert : []));
+    const workBuddyEntry = insertedEntries.find((entry) => entry?.id === "llm-workbuddy");
+    if (!workBuddyEntry) throw new Error("cordis.patch.yml 缺少 llm-workbuddy 插入条目");
+    if (workBuddyEntry.name !== PACKAGE) {
+      throw new Error(
+        `cordis.patch.yml 中 llm-workbuddy 的模块名 ${workBuddyEntry.name} 与 package.json 的 name ${PACKAGE} 不一致，请将 cordis.patch.yml 的 name 改为 ${PACKAGE}`,
+      );
+    }
     if (entrySettingsVersion("dsh 0.1.6") !== false || entrySettingsVersion("dsh 0.1.7-rc.1") !== true || entrySettingsVersion("dsh 0.2.0-rc.2") !== true) {
       throw new Error("DSH version detection self-test failed");
     }
