@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fetchWorkBuddyCheckin, createCheckinRunner, checkinDay } from "./workbuddy-checkin.js";
+import { fetchWorkBuddyCheckin, createCheckinRunner, checkinDay } from "./src/upstream/checkin.ts";
 const session = (id) => ({ id, auth: { accessToken: "secret-" + id, domain: "https://www.codebuddy.cn" }, account: { userId: id } });
 test("签到仅明确业务成功或已签成功，且不转发令牌到第三方", async () => {
   for (const [status, payload, expected] of [[200, { code: 0, data: { reward_credit: 100 } }, true], [200, { code: 10001, message: "今日已签到" }, true], [400, { code: 10001, message: "今天已签到，请明天再来" }, true], [401, { code: 10001, message: "已签到" }, false], [200, { code: 10001, message: "活动已结束" }, false], [200, {}, false], [200, {code:false}, false], [200, {code:[]}, false], [401, { code: 0 }, false], [200, { code: 13, message: "secret-a" }, false]]) {
@@ -43,7 +43,7 @@ test("企业账号明确不支持，失败响应不冒充签到成功", async ()
 });
 
 test("余额到期摘要合并同一时刻积分，未知时间不显示1970，日期固定北京时间", async () => {
-  const helpers = await import('./src/client/format.ts');
+  const helpers = await import('./src/ui/format.ts');
   const now=Date.parse('2026-11-16T00:00:00Z');
   assert.match(helpers.expiryText([{remaining:20,expiresAt:now+86400000},{remaining:30,expiresAt:now+86400000}],now),/^50 积分将于 1 天后到期$/);
   assert.equal(helpers.expiryText([{remaining:20,expiresAt:null}],now),'到期时间未知');
@@ -57,7 +57,7 @@ test("余额到期摘要合并同一时刻积分，未知时间不显示1970，�
 });
 
 test("插件启动签到使用全部保存账号并保持选择不变，接口拒绝外部来源，卸载停止计时器", async () => {
-  const {installWorkBuddyWeb}=await import('./workbuddy-web.js');const {createWorkBuddySessionStore,serializeWorkBuddySessions}=await import('./workbuddy-auth.js');
+  const {installWorkBuddyWeb}=await import('./src/web/routes.ts');const {createWorkBuddySessionStore,serializeWorkBuddySessions}=await import('./src/credentials/auth.ts');
   const sessions=['a','b'].map(id=>({...session(id),auth:{...session(id).auth,refreshToken:'refresh-'+id,expiresAt:Date.now()+86400000},account:{userId:id}}));
   const store=createWorkBuddySessionStore(sessions);const refs=new Map([['WORKBUDDY_LOGIN_SESSIONS',serializeWorkBuddySessions(store)]]);
   const refKey=r=>typeof r==='string'?r:r.name??r.key;let disposers=[],requests=0;const routes=new Map(),previous=globalThis.fetch;
@@ -80,7 +80,7 @@ test("余额失败不撤销签到成功，保存失败不伪报已持久化", as
   await assert.rejects(createCheckinRunner({...options,readState:async()=>({}),writeState:async()=>{throw Error('storage')}}).run(),/storage/);
 });
 test("无时区积分到期按北京时间解析，0时间戳视为未知", async()=>{
- const {__testing:t}=await import('./workbuddy-credits.js');
+ const {__testing:t}=await import('./src/upstream/billing.ts');
  assert.equal(t.extractCreditSegments([{CapacityRemain:3,ExpiredTime:0}])[0].expiresAt,null);
  assert.equal(t.extractCreditSegments([{CapacityRemain:3,ExpiredTime:'2026-11-17 00:00:00'}])[0].expiresAt,Date.parse('2026-11-16T16:00:00Z'));
 });

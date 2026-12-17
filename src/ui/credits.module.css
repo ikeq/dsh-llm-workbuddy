@@ -1,0 +1,215 @@
+/* Credit distribution chart, batch details, and the expiry ring popover. */
+
+.chart {
+  margin: 8px 0 6px;
+}
+
+.track {
+  display: flex;
+  gap: 2px;
+  height: 9px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--dsw-alias-border-l4);
+}
+
+.trackPart {
+  display: block;
+  min-width: 2px;
+  border-radius: 2px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 6px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  corner-shape: round;
+}
+
+.details {
+  margin: 4px 0;
+  min-width: 0;
+}
+
+.detailLine {
+  padding: 5px 0;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l4);
+  color: var(--dsw-alias-label-secondary);
+  overflow-wrap: anywhere;
+}
+
+.detailLine:last-child {
+  border-bottom: 0;
+}
+
+.ringTrigger {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 2px;
+  border: 0;
+  border-radius: 50%;
+  corner-shape: round;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  flex: none;
+}
+
+.ringTrigger:focus-visible {
+  outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 2px;
+}
+
+.ringMini {
+  position: relative;
+  display: block;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  corner-shape: round;
+  box-shadow: 0 0 7px rgba(129, 140, 248, 0.19);
+}
+
+.ringMini::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--dsw-alias-bg-layer-1, #fff);
+}
+
+.bubbleVisual {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+
+.bigRing {
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  flex: none;
+  border-radius: 50%;
+  corner-shape: round;
+}
+
+.ringCenter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--dsw-alias-bg-layer-1, #fff);
+}
+
+.ringAmount {
+  font-size: 17px;
+  line-height: 1.4;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ringCaption {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.bubbleLegend {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.legendRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.upcoming {
+  flex: none;
+  padding: 8px 10px;
+  border-radius: var(--dsw-radius-sm, 8px);
+  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary, #f97316) 12%, transparent);
+  color: var(--dsw-alias-state-warn-label, #9a4b15);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.batches {
+  min-height: 0;
+  max-height: 230px;
+  margin-top: 8px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.batches:focus-visible {
+  outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 2px;
+  border-radius: var(--dsw-radius-xs, 4px);
+}
+
+.batchItem {
+  padding: 8px 0;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l4);
+}
+
+.batchItem:last-child {
+  border-bottom: 0;
+}
+
+.batchTitle {
+  color: var(--dsw-alias-label-primary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.batchDetail {
+  display: block;
+  margin-top: 2px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.detailsDialog {
+  width: min(460px, 100%);
+}
+
+.dialogOwner {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}

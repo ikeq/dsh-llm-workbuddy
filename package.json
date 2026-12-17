@@ -11,15 +11,15 @@
     "provider"
   ],
   "type": "module",
-  "main": "index.js",
+  "main": "dist/index.js",
   "exports": {
-    ".": "./index.js",
-    "./client": "./lib/client.js",
+    ".": "./dist/index.js",
+    "./client": "./dist/client.js",
     "./locale/*.json": "./locale/*.json",
     "./package.json": "./package.json"
   },
   "bin": {
-    "dsh-llm-workbuddy": "cli.js"
+    "dsh-llm-workbuddy": "dist/cli.js"
   },
   "repository": {
     "type": "git",
@@ -30,29 +30,21 @@
     "url": "https://github.com/Axiaohungry/dsh-llm-workbuddy/issues"
   },
   "files": [
-    "index.js",
-    "workbuddy-discovery.js",
-    "workbuddy-auth.js",
-    "workbuddy-credits.js",
-    "workbuddy-checkin.js",
-    "workbuddy-web.js",
-    "lib/client.js",
+    "dist/",
     "locale/*.json",
-    "cli.js",
     "cordis.patch.yml",
     "docs/反向代理调用WorkBuddy-API开发文档.md",
     "docs/2026-10-21-codebuddy-channel-analysis.md",
     "docs/images",
-    "workbuddy-usage.js",
-    "workbuddy-usage-web.js",
     "THIRD_PARTY_NOTICES.md",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
-    "build": "node scripts/build-client.mjs",
+    "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "check": "npm run typecheck && npm run build && node --check index.js && node --check workbuddy-discovery.js && node --check workbuddy-auth.js && node --check workbuddy-credits.js && node --check workbuddy-web.js && node --check lib/client.js && node --check cli.js && node --check workbuddy-checkin.js && node --check workbuddy-usage.js && node --check workbuddy-usage-web.js && node --test test.js checkin.test.js usage.test.js && node cli.js --self-test"
+    "check": "npm run typecheck && npm run build && node --check dist/index.js && node --check dist/cli.js && node --check dist/client.js && node --test test.js checkin.test.js usage.test.js && node dist/cli.js --self-test",
+    "prepack": "npm run build"
   },
   "dsh": {
     "engines": {

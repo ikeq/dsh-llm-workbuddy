@@ -160,32 +160,44 @@ API Key 模式不显示账号令牌积分。
 
 客户端界面已整体重写为 DSH 官方推荐的客户端插件架构：
 
-- 源码位于 `src/client/`，使用 TypeScript/TSX 与 React 函数组件；入口 `src/client/index.ts` 导出 `inject = ["slots", "locale"]` 与 `apply(ctx)`。
+- 界面源码位于 `src/ui/`，使用 TypeScript/TSX 与 React 函数组件；入口 `src/ui/index.ts` 导出 `inject = ["slots", "locale"]` 与 `apply(ctx)`。
 - 通过官方 Slot 注册界面：`settings.models.provider-card`（注册键 `llm-pi-ai` 与 `llm-workbuddy`，组件按 provider id 过滤 `workbuddy-cn` / `codebuddy-cn`）、`plugins.detail.section`（插件详情页，支持 bundle 与 row 页面）、`conversation.composer.dock`（积分、到期圆环与当前会话凭据控制）、`conversation.input.dock`（新会话默认凭证选择器）。
-- 样式全部使用 `*.module.css` CSS Modules 与官方 `--dsw-*` 主题变量，并复用 `@deepseek-ai/dsh-client-ui-primitives` 的 `Button`、`Input`、`Checkbox`、`SegmentedControl`；不再注入全局 `<style>`，不使用 `!important` 覆盖官方类名，不再通过 `MutationObserver` 劫持官方输入框或 dock 布局。
+- 界面控件复用已发布的 `@deepseek-ai/dsh-client-ui-primitives`：`Button`、`Input`、`Checkbox`、`Switch`、`SegmentedControl`、`Pill`、`DisclosureRow`、`Tag`、`Tooltip`、`Modal` 及官方图标；下拉框沿用官方设置页的原生 `select` 样式。样式使用 `*.module.css` 与 `--dsw-*` 主题变量；不再注入全局 `<style>`，不使用 `!important` 覆盖官方类名，不再通过 `MutationObserver` 劫持官方输入框或 dock 布局。
 - 文案通过 `@deepseek-ai/dsh-client-locale` 注册 `zh` / `en` 字典（命名空间 `llmWorkbuddy`），插件显示元数据位于 `locale/zh.json` 与 `locale/en.json`。
-- 数据请求继续复用现有 Host 路由 `/dsh-llm-workbuddy/auth/*` 与 `/dsh-llm-workbuddy/usage`，未修改 `index.js` 的 provider 与请求协议逻辑。
+- 数据请求使用现有 Host 路由 `/dsh-llm-workbuddy/auth/*` 与 `/dsh-llm-workbuddy/usage`。路由常量、provider id、凭据引用和环境变量名统一放在 `src/shared/`。
 
 ### 构建与检查
 
 ```sh
 npm install
-npm run build       # 生成 lib/client.js（源码中不手写 __ModuleLoader__ 外壳）
+npm run build       # 生成 dist/index.js、dist/cli.js 与 dist/client.js（源码中不手写 __ModuleLoader__ 外壳）
 npm run typecheck   # tsc --noEmit -p tsconfig.json
 npm run check       # 类型检查 + 构建 + 现有测试 + CLI 自检
 ```
 
-构建脚本 `scripts/build-client.mjs` 使用 `esbuild` 的 TSX 与 `local-css`（CSS Modules）能力打包 `src/client/index.ts`，再包裹为 DSH 客户端的延迟 CJS 产物契约：
+构建脚本 `scripts/build.mjs` 使用 `esbuild` 打包三个入口：`src/index.ts` 和各 `src/` 下的 host 模块生成 ESM 的 `dist/index.js`，`src/cli.ts` 生成 `dist/cli.js`，UI 的 `src/ui/index.ts` 用 TSX 与 `local-css`（CSS Modules）能力编译后包裹为 DSH 客户端的延迟 CJS 产物契约：
 
 ```js
 window.__ModuleLoader__.load({
   id: "@ikeq/dsh-llm-workbuddy",
   factory: (require) => { /* 编译后的 CJS 模块，导出 apply/inject */ },
-  meta: () => ({ stylesheets: { "src/client/workbuddy.css": { text: () => "..." } } }),
+  meta: () => ({ stylesheets: { "src/ui/styles.css": { text: () => "..." } } }),
 });
 ```
 
-DSH 内置的官方 `clientBundle` tsdown 预设未作为独立 npm 包发布，因此本仓库提供一个最小可复现脚本复刻其产物契约。`package.json` 的 `exports["./client"]` 指向 `./lib/client.js`，`files` 包含 `lib/client.js` 与 `locale/*.json`。
+
+### 源码布局
+
+- `src/index.ts`：DSH 插件入口导出；插件装配与运行时在 `src/dsh/runtime.ts`，跨版本适配留在 `src/dsh/`。
+- `src/upstream/`：WorkBuddy 上游协议、模型目录、积分、签到与 replay 归一化。
+- `src/credentials/`：凭据存储、旧格式兼容、会话选择和视图；Web/运行时使用同一套选择规则。
+- `src/providers/`：通用兼容 provider 与端点模型发现。
+- `src/usage/`：全 DSH 用量聚合、扫描与路由。
+- `src/web/`：DSH HTTP 路由与本机来源校验。
+- `src/ui/`：DSH 界面组件与样式（原 `src/client`），`src/shared/`：Host 与 UI 共用的常量、协议类型。
+- `src/cli.ts`：独立安装器。
+
+DSH 内置的官方 `clientBundle` tsdown 预设未作为独立 npm 包发布，因此本仓库提供一个最小可复现脚本复刻其产物契约。`package.json` 的 `exports["./client"]` 仍指向 `./dist/client.js`（DSH 的包入口约定的名字），`files` 包含 `dist/` 与 `locale/*.json`。
 
 ### 兼容性取舍
 

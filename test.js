@@ -3,7 +3,7 @@ import test from "node:test";
 import { resolveRetryPolicy } from "@deepseek-ai/dsh-llm";
 import { readFileSync } from "node:fs";
 import { parseDocument } from "yaml";
-import { __testing, apply } from "./index.js";
+import { __testing, apply } from "./src/index.ts";
 import {
   workBuddyApiKeyEntries,
   activeWorkBuddySession,
@@ -23,10 +23,11 @@ import {
   sessionNeedsRefresh,
   upsertWorkBuddyApiKey,
   upsertWorkBuddySession,
-} from "./workbuddy-auth.js";
-import { authenticationMode, installWorkBuddyWeb, __testing as webTesting } from "./workbuddy-web.js";
-import { __testing as creditsTesting, fetchWorkBuddyCredits } from "./workbuddy-credits.js";
-import { probeEndpoint } from "./workbuddy-discovery.js";
+} from "./src/credentials/auth.ts";
+import { installWorkBuddyWeb, __testing as webTesting } from "./src/web/routes.ts";
+import { authenticationMode } from "./src/credentials/selection.ts";
+import { __testing as creditsTesting, fetchWorkBuddyCredits } from "./src/upstream/billing.ts";
+import { probeEndpoint } from "./src/providers/discovery.ts";
 
 test("桌面端页面可调用本机认证接口，外部来源仍被拒绝", () => {
   const req = (address, origin) => ({ socket: { remoteAddress: address }, headers: { origin } });
@@ -319,10 +320,10 @@ test("认证模式写入新旧 DSH 各自的配置命名空间", async () => {
 });
 
 test("新版 WorkBuddy 卡片通过官方 slot 提供认证入口与模型编辑", () => {
-  const index = readFileSync(new URL("./src/client/index.ts", import.meta.url), "utf8");
-  const auth = readFileSync(new URL("./src/client/components/AuthSection.tsx", import.meta.url), "utf8");
-  const models = readFileSync(new URL("./src/client/components/ModelEditor.tsx", import.meta.url), "utf8");
-  const bundle = readFileSync(new URL("./lib/client.js", import.meta.url), "utf8");
+  const index = readFileSync(new URL("./src/ui/index.ts", import.meta.url), "utf8");
+  const auth = readFileSync(new URL("./src/ui/components/AuthSection.tsx", import.meta.url), "utf8");
+  const models = readFileSync(new URL("./src/ui/components/ModelEditor.tsx", import.meta.url), "utf8");
+  const bundle = readFileSync(new URL("./dist/client.js", import.meta.url), "utf8");
   assert.match(index, /settings\.models\.provider-card/);
   assert.match(index, /key: "llm-pi-ai"/);
   assert.match(index, /key: "llm-workbuddy"/);
@@ -406,25 +407,25 @@ test("插件模块名在 package.json、cordis.patch.yml 与客户端产物中�
     .flatMap((layer) => (Array.isArray(layer?.insert) ? layer.insert : []));
   const workBuddyEntry = insertedEntries.find((entry) => entry?.id === "llm-workbuddy");
   assert.equal(workBuddyEntry?.name, pkg.name, "cordis.patch.yml 中 llm-workbuddy 的模块名必须与 package.json 的 name 一致");
-  const bundle = readFileSync(new URL("./lib/client.js", import.meta.url), "utf8");
-  assert.ok(bundle.includes(`id: ${JSON.stringify(pkg.name)}`), "lib/client.js 的 ModuleLoader id 必须与 package.json 的 name 一致");
-  assert.ok(bundle.includes(`PACKAGE_NAME = ${JSON.stringify(pkg.name)}`), "lib/client.js 的 PACKAGE_NAME 必须与 package.json 的 name 一致");
+  const bundle = readFileSync(new URL("./dist/client.js", import.meta.url), "utf8");
+  assert.ok(bundle.includes(`id: ${JSON.stringify(pkg.name)}`), "dist/client.js 的 ModuleLoader id 必须与 package.json 的 name 一致");
+  assert.ok(bundle.includes(`PACKAGE_NAME = ${JSON.stringify(pkg.name)}`), "dist/client.js 的 PACKAGE_NAME 必须与 package.json 的 name 一致");
 });
 
 test("客户端兼容包装 Provider 并将 WorkBuddy 用量并入统计行", () => {
-  const indexSource = readFileSync(new URL("./src/client/index.ts", import.meta.url), "utf8");
-  const formatSource = readFileSync(new URL("./src/client/format.ts", import.meta.url), "utf8");
-  const locales = readFileSync(new URL("./src/client/locales.ts", import.meta.url), "utf8");
-  const dock = readFileSync(new URL("./src/client/components/WorkBuddyCreditsDock.tsx", import.meta.url), "utf8");
-  const pending = readFileSync(new URL("./src/client/components/WorkBuddyNewSessionCredential.tsx", import.meta.url), "utf8");
-  const detail = readFileSync(new URL("./src/client/components/WorkBuddyPluginDetails.tsx", import.meta.url), "utf8");
-  const bundle = readFileSync(new URL("./lib/client.js", import.meta.url), "utf8");
-  const index = readFileSync(new URL("./index.js", import.meta.url), "utf8");
-  const web = readFileSync(new URL("./workbuddy-web.js", import.meta.url), "utf8");
+  const indexSource = readFileSync(new URL("./src/ui/index.ts", import.meta.url), "utf8");
+  const formatSource = readFileSync(new URL("./src/ui/format.ts", import.meta.url), "utf8");
+  const locales = readFileSync(new URL("./src/ui/locales.ts", import.meta.url), "utf8");
+  const dock = readFileSync(new URL("./src/ui/components/CreditsDock.tsx", import.meta.url), "utf8");
+  const pending = readFileSync(new URL("./src/ui/components/NewSessionCredential.tsx", import.meta.url), "utf8");
+  const detail = readFileSync(new URL("./src/ui/components/PluginDetails.tsx", import.meta.url), "utf8");
+  const bundle = readFileSync(new URL("./dist/client.js", import.meta.url), "utf8");
+  const index = readFileSync(new URL("./src/dsh/runtime.ts", import.meta.url), "utf8");
+  const web = readFileSync(new URL("./src/web/routes.ts", import.meta.url), "utf8");
   const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
   assert.match(formatSource, /WORKBUDDY_PROVIDER_PATTERN/);
-  assert.match(formatSource, /export function isWorkBuddyProvider/);
   assert.match(formatSource, /isModLensWorkBuddyProvider/);
+  assert.match(readFileSync(new URL("./src/shared/provider.ts", import.meta.url), "utf8"), /export function isWorkBuddyProvider/);
   assert.match(dock, /data-workbuddy-modlens-hint/);
   assert.match(locales, /出现 429 时请检查视觉引擎与额度/);
   assert.match(locales, /会话级账号\/API Key/);
@@ -432,7 +433,8 @@ test("客户端兼容包装 Provider 并将 WorkBuddy 用量并入统计行", ()
   assert.match(pending, /data-workbuddy-new-session-selector/);
   assert.match(locales, /发送时自动绑定所选凭证/);
   assert.match(locales, /解除绑定/);
-  assert.match(dock, /window\.confirm/);
+  assert.doesNotMatch(dock, /window\.confirm/);
+  assert.match(dock, /ConfirmDialog/);
   assert.match(dock, /sessionId/);
   assert.match(dock, /const hasTokenAccount = state\?\.mode === "token"/);
   assert.match(dock, /state\.routingEnabled && sessionId/);
@@ -444,12 +446,14 @@ test("客户端兼容包装 Provider 并将 WorkBuddy 用量并入统计行", ()
   assert.ok(detail.includes(`PACKAGE_NAME = ${JSON.stringify(pkg.name)}`));
   assert.match(bundle, /data-workbuddy-new-session-selector/);
   assert.match(index, /const legacyAdapter = typeof adapter\.prepareCall !== "function"/);
-  assert.match(index, /adapter\.prepareCall = async \(provider, model, signal\)/);
+  assert.match(index, /adapter\.prepareCall = async \(provider: string, model: string, signal\?: AbortSignal\) => \(\{/);
   assert.match(index, /persistDefaultSessionBinding/);
   assert.match(index, /bindings: \{ \.\.\.latest\.bindings, \[sessionId\]: binding \}/);
   assert.match(web, /path: `\$\{ROUTE\}\/unbind`/);
-  assert.match(web, /const effectiveBinding = sessionBinding;/);
-  assert.match(web, /const displayedBinding = effectiveBinding \?\? suggestedBinding/);
+  assert.match(web, /currentStateView\(store, routing, apiKeys, globalMode, sessionId\)/);
+  const selection = readFileSync(new URL("./src/credentials/selection.ts", import.meta.url), "utf8");
+  assert.match(selection, /const effectiveBinding = sessionBinding;/);
+  assert.match(selection, /const displayedBinding = effectiveBinding \?\? suggestedBinding/);
 });
 
 test("旧版适配器对未知 replay 状态降级为普通历史", () => {

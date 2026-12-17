@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, writeFile, appendFile, rm, utimes } from "node:fs/promi
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { zstdCompressSync } from "node:zlib";
-import { createUsageFold, aggregateUsage, createUsageScanner, usageDate, periodStarts } from "./workbuddy-usage.js";
+import { createUsageFold, aggregateUsage, createUsageScanner, usageDate, periodStarts } from "./src/usage/usage.ts";
 const at = Date.parse("2026-11-16T02:00:00Z");
 const event = (seq, provider="one", model="same", usage={inputTokens:10,outputTokens:20,cacheReadTokens:5,totalTokens:35}, time=at, duration=1000) => ({seq,time,type:"assistant/message",data:{message:{source:{kind:"model",provider,model},content:[{type:"text",text:"PRIVATE-CONTENT"}]},usage,stream:[{type:"text-chunks",time0:time-duration,texts:["a","b"],dt:[duration]}]}});
 function fold(events) { const f=createUsageFold();events.forEach(e=>f.push(e));return f.finish(); }
@@ -53,7 +53,7 @@ test("并发扫描共用任务，持久缓存可恢复，停止后不读取日�
 });
 
 test("统计路由保护本机数据，参数验证和卸载清理有效", async()=>{
- const {installWorkBuddyUsage}=await import('./workbuddy-usage-web.js');const root=await mkdtemp(join(tmpdir(),'workbuddy-usage-route-'));const old=process.env.DSH_HOME;process.env.DSH_HOME=root;
+ const {installWorkBuddyUsage}=await import('./src/usage/route.ts');const root=await mkdtemp(join(tmpdir(),'workbuddy-usage-route-'));const old=process.env.DSH_HOME;process.env.DSH_HOME=root;
  const routes=new Map(),tables=new Map([['files',new Map()],['meta',new Map()]]);let dispose,closed=false;
  const domain={table:name=>({get:async key=>tables.get(name).get(key),put:async(key,value)=>tables.get(name).set(key,value)}),close:()=>{closed=true}};
  try{
