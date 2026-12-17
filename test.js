@@ -317,13 +317,20 @@ test("认证模式写入新旧 DSH 各自的配置命名空间", async () => {
   }
 });
 
-test("新版 WorkBuddy 卡片保留旧版认证入口并提供模型编辑", () => {
-  const client = readFileSync(new URL("./client.js", import.meta.url), "utf8");
-  assert.match(client, /settings\.models\.provider-card/);
-  assert.match(client, /key: "llm-workbuddy"/);
-  assert.match(client, /name: "plugins\.detail\.section",\s*id: "llm-workbuddy"/);
-  assert.match(client, /mount\(input\)/);
-  assert.match(client, /mountModelEditor\(models\)/);
+test("新版 WorkBuddy 卡片通过官方 slot 提供认证入口与模型编辑", () => {
+  const index = readFileSync(new URL("./src/client/index.ts", import.meta.url), "utf8");
+  const auth = readFileSync(new URL("./src/client/components/AuthSection.tsx", import.meta.url), "utf8");
+  const models = readFileSync(new URL("./src/client/components/ModelEditor.tsx", import.meta.url), "utf8");
+  const bundle = readFileSync(new URL("./lib/client.js", import.meta.url), "utf8");
+  assert.match(index, /settings\.models\.provider-card/);
+  assert.match(index, /key: "llm-pi-ai"/);
+  assert.match(index, /key: "llm-workbuddy"/);
+  assert.match(index, /name: "plugins\.detail\.section",\s*id: "llm-workbuddy"/);
+  assert.match(auth, /fields\.newApiKey/);
+  assert.match(models, /models\.heading/);
+  assert.match(bundle, /^window\.__ModuleLoader__\.load\(/);
+  assert.doesNotMatch(index, /window\.__ModuleLoader__/);
+  assert.doesNotMatch(index, /MutationObserver/);
   assert.equal(webTesting.validModelOverrides([{ id: "glm-5.3", contextWindow: 262144, maxTokens: 32768 }]), true);
   assert.equal(webTesting.validModelOverrides([{ id: "duplicate" }, { id: "duplicate" }]), false);
   assert.equal(webTesting.validModelOverrides([{ id: "bad", maxTokens: -1 }]), false);
@@ -391,29 +398,36 @@ test("旧版接管 pi-ai，新版保留内置 pi-ai 供自定义 Provider 使用
 });
 
 test("客户端兼容包装 Provider 并将 WorkBuddy 用量并入统计行", () => {
-  const client = readFileSync(new URL("./client.js", import.meta.url), "utf8");
+  const indexSource = readFileSync(new URL("./src/client/index.ts", import.meta.url), "utf8");
+  const formatSource = readFileSync(new URL("./src/client/format.ts", import.meta.url), "utf8");
+  const locales = readFileSync(new URL("./src/client/locales.ts", import.meta.url), "utf8");
+  const dock = readFileSync(new URL("./src/client/components/WorkBuddyCreditsDock.tsx", import.meta.url), "utf8");
+  const pending = readFileSync(new URL("./src/client/components/WorkBuddyNewSessionCredential.tsx", import.meta.url), "utf8");
+  const detail = readFileSync(new URL("./src/client/components/WorkBuddyPluginDetails.tsx", import.meta.url), "utf8");
+  const bundle = readFileSync(new URL("./lib/client.js", import.meta.url), "utf8");
   const index = readFileSync(new URL("./index.js", import.meta.url), "utf8");
   const web = readFileSync(new URL("./workbuddy-web.js", import.meta.url), "utf8");
-  assert.match(client, /WORKBUDDY_PROVIDER_PATTERN/);
-  assert.match(client, /isWorkBuddyProvider\(provider\)/);
-  assert.match(client, /isModLensWorkBuddyProvider/);
-  assert.match(client, /data-workbuddy-modlens-hint/);
-  assert.match(client, /出现 429 时请检查视觉引擎与额度/);
-  assert.match(client, /data-composer-stats/);
-  assert.match(client, /display: grid !important/);
-  assert.match(client, /会话级账号\/API Key/);
-  assert.match(client, /新会话默认凭证/);
-  assert.match(client, /data-workbuddy-new-session-selector/);
-  assert.match(client, /发送时自动绑定所选凭证/);
-  assert.match(client, /解除绑定/);
-  assert.match(client, /window\.confirm/);
-  assert.match(client, /sessionId/);
-  assert.match(client, /const hasTokenAccount = state\?\.mode === "token"/);
-  assert.match(client, /state\.routingEnabled && sessionId \? createElement/);
-  assert.match(client, /const seats = Array\.from\(document\.querySelectorAll\("\[data-composer-seat\]"\)\)/);
-  assert.match(client, /for \(const panel of panels\) panel\.remove\(\)/);
-  assert.match(client, /ctx\.slots\.inject\("plugins\.detail\.section"/);
-  assert.match(client, /subject\?\.kind === "bundle" && subject\.pkg\?\.name === "@axiaohungry\/dsh-llm-workbuddy"/);
+  assert.match(formatSource, /WORKBUDDY_PROVIDER_PATTERN/);
+  assert.match(formatSource, /export function isWorkBuddyProvider/);
+  assert.match(formatSource, /isModLensWorkBuddyProvider/);
+  assert.match(dock, /data-workbuddy-modlens-hint/);
+  assert.match(locales, /出现 429 时请检查视觉引擎与额度/);
+  assert.match(locales, /会话级账号\/API Key/);
+  assert.match(locales, /新会话默认凭证/);
+  assert.match(pending, /data-workbuddy-new-session-selector/);
+  assert.match(locales, /发送时自动绑定所选凭证/);
+  assert.match(locales, /解除绑定/);
+  assert.match(dock, /window\.confirm/);
+  assert.match(dock, /sessionId/);
+  assert.match(dock, /const hasTokenAccount = state\?\.mode === "token"/);
+  assert.match(dock, /state\.routingEnabled && sessionId/);
+  assert.doesNotMatch(bundle, /MutationObserver/);
+  assert.doesNotMatch(bundle, /!important/);
+  assert.doesNotMatch(bundle, /data-composer-seat/);
+  assert.match(indexSource, /ctx\.slots\.inject\("plugins\.detail\.section"/);
+  assert.match(detail, /subject\.kind === "bundle" \|\| subject\.kind === "row"/);
+  assert.match(detail, /PACKAGE_NAME = "@axiaohungry\/dsh-llm-workbuddy"/);
+  assert.match(bundle, /data-workbuddy-new-session-selector/);
   assert.match(index, /const legacyAdapter = typeof adapter\.prepareCall !== "function"/);
   assert.match(index, /adapter\.prepareCall = async \(provider, model, signal\)/);
   assert.match(index, /persistDefaultSessionBinding/);

@@ -43,9 +43,7 @@ test("企业账号明确不支持，失败响应不冒充签到成功", async ()
 });
 
 test("余额到期摘要合并同一时刻积分，未知时间不显示1970，日期固定北京时间", async () => {
-  const {readFileSync}=await import('node:fs'),vm=await import('node:vm');let helpers;
-  const source=readFileSync(new URL('./client.js',import.meta.url),'utf8').replace('return { name: "dsh-llm-workbuddy-client", inject:', 'return { expiryText, expiryDate, creditDistribution, creditRingBackground, name: "dsh-llm-workbuddy-client", inject:');
-  vm.runInNewContext(source,{window:{__ModuleLoader__:{load:m=>{helpers=m.factory(()=>({}))}}}});
+  const helpers = await import('./src/client/format.ts');
   const now=Date.parse('2026-11-16T00:00:00Z');
   assert.match(helpers.expiryText([{remaining:20,expiresAt:now+86400000},{remaining:30,expiresAt:now+86400000}],now),/^50 积分将于 1 天后到期$/);
   assert.equal(helpers.expiryText([{remaining:20,expiresAt:null}],now),'到期时间未知');

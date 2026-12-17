@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "WorkBuddy 中国区",
+    "description": "通过 WorkBuddy API Key 或账号令牌为 DeepSeek Harness 接入 WorkBuddy 模型，并管理账号、积分、签到、模型目录与用量统计。"
+  }
+}

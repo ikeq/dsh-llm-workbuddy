@@ -24,7 +24,7 @@
 
 ## 界面预览
 
-以下截图来自界面验证页面，均使用模拟账号与积分数据，不代表实际账号余额。
+以下截图来自旧版界面验证页面，均使用模拟账号与积分数据，不代表实际账号余额。当前版本已改用 DSH 官方 Slot、CSS Modules 与官方组件重写，界面样式以 DSH 设置页实际显示为准。
 
 ### 账号管理与模型配置
 
@@ -46,11 +46,12 @@
 
 ## 环境要求
 
-- 已安装 DSH，支持已声明兼容的旧版和 `0.2.x` 系列。
+- 已安装 DSH；新版客户端界面适配并验证于 `0.3.0-rc.3`（官方 Slot、Locale 与 CSS Modules 样式契约）。
+- Host/Provider、CLI 安装和无界面调用仍保留原仓库声明的旧版本兼容范围。
 - Node.js `>= 22.19.0`。
 - 支持 Windows、Linux、macOS。
 
-DSH 升级到新版本系列后，请先确认插件兼容性。
+DSH 升级到新版本系列后，请先确认插件兼容性。旧版 `0.1.x` / `0.2.x` 的浏览器端不再使用已移除的 DOM 劫持兼容层，详见下文“客户端架构与构建”。
 
 ## 安装与更新
 
@@ -89,9 +90,9 @@ dsh plugin --profile web add @axiaohungry/dsh-llm-workbuddy@latest
 
 ### 1. 打开配置
 
-桌面端进入 **设置 → 插件 → WorkBuddy 插件详情**。
-WebUI 进入 **设置 → 模型**，添加或编辑 **WorkBuddy 中国区**。
-具体入口可能随 DSH 版本略有不同。
+桌面端进入 **插件 → WorkBuddy 中国区**（插件详情页内显示完整的连接、账号、签到、用量与模型设置）。
+WebUI 进入 **设置 → 模型**，如尚未配置，点击 **添加模型提供商** 选择 **WorkBuddy 中国区**；该提供商卡片会渲染 WorkBuddy 扩展设置区。
+具体入口可能随 DSH 版本略有不同。官方 provider 卡片是扩展区，DSH 内置的提供商编辑区仍会保留显示，插件不再通过 DOM 隐藏官方控件。
 
 ### 2. 选择认证方式
 
@@ -122,7 +123,7 @@ API Key 模式不显示账号令牌积分。
 
 ### 4. 可选：为会话单独选择凭据
 
-打开“会话级账号/API Key”开关后，可在新会话或输入框附近选择凭据。
+打开“会话级账号/API Key”开关后，新会话输入区上方会显示“新会话默认凭证”选择器，已进入对话的会话会在输入区下方显示当前会话的绑定与切换控件。
 
 - 未绑定会话首次调用时，使用当前默认选择。
 - 已绑定会话继续使用自己的选择，不随全局默认值变化。
@@ -154,6 +155,44 @@ API Key 模式不显示账号令牌积分。
 - 生成速度按有效样本的输出 Token 总和除以流式耗时总和计算，包含思考和工具参数；缺少有效计时则明确显示。
 - 首次扫描已有日志可能需要一些时间，后续增量更新；扫描失败、断尾和缺失计量会在面板提示。
 - 全程只读本机会话日志，仅缓存统计数字，不上传日志，不依赖原 dashboard 插件。
+
+## 客户端架构与构建（DSH 0.3+）
+
+客户端界面已整体重写为 DSH 官方推荐的客户端插件架构：
+
+- 源码位于 `src/client/`，使用 TypeScript/TSX 与 React 函数组件；入口 `src/client/index.ts` 导出 `inject = ["slots", "locale"]` 与 `apply(ctx)`。
+- 通过官方 Slot 注册界面：`settings.models.provider-card`（注册键 `llm-pi-ai` 与 `llm-workbuddy`，组件按 provider id 过滤 `workbuddy-cn` / `codebuddy-cn`）、`plugins.detail.section`（插件详情页，支持 bundle 与 row 页面）、`conversation.composer.dock`（积分、到期圆环与当前会话凭据控制）、`conversation.input.dock`（新会话默认凭证选择器）。
+- 样式全部使用 `*.module.css` CSS Modules 与官方 `--dsw-*` 主题变量，并复用 `@deepseek-ai/dsh-client-ui-primitives` 的 `Button`、`Input`、`Checkbox`、`SegmentedControl`；不再注入全局 `<style>`，不使用 `!important` 覆盖官方类名，不再通过 `MutationObserver` 劫持官方输入框或 dock 布局。
+- 文案通过 `@deepseek-ai/dsh-client-locale` 注册 `zh` / `en` 字典（命名空间 `llmWorkbuddy`），插件显示元数据位于 `locale/zh.json` 与 `locale/en.json`。
+- 数据请求继续复用现有 Host 路由 `/dsh-llm-workbuddy/auth/*` 与 `/dsh-llm-workbuddy/usage`，未修改 `index.js` 的 provider 与请求协议逻辑。
+
+### 构建与检查
+
+```sh
+npm install
+npm run build       # 生成 lib/client.js（源码中不手写 __ModuleLoader__ 外壳）
+npm run typecheck   # tsc --noEmit -p tsconfig.json
+npm run check       # 类型检查 + 构建 + 现有测试 + CLI 自检
+```
+
+构建脚本 `scripts/build-client.mjs` 使用 `esbuild` 的 TSX 与 `local-css`（CSS Modules）能力打包 `src/client/index.ts`，再包裹为 DSH 客户端的延迟 CJS 产物契约：
+
+```js
+window.__ModuleLoader__.load({
+  id: "@axiaohungry/dsh-llm-workbuddy",
+  factory: (require) => { /* 编译后的 CJS 模块，导出 apply/inject */ },
+  meta: () => ({ stylesheets: { "src/client/workbuddy.css": { text: () => "..." } } }),
+});
+```
+
+DSH 内置的官方 `clientBundle` tsdown 预设未作为独立 npm 包发布，因此本仓库提供一个最小可复现脚本复刻其产物契约。`package.json` 的 `exports["./client"]` 指向 `./lib/client.js`，`files` 包含 `lib/client.js` 与 `locale/*.json`。
+
+### 兼容性取舍
+
+- 已在本机 DSH `0.3.0-rc.3` 中通过本地 profile 实际加载验证：插件显示在“已安装插件”，详情页与 provider-card 扩展区正常渲染，用量面板、签到面板、模型编辑器、API Key 增删与会话级开关可交互，新会话默认凭证选择器可显示，无控制台错误。
+- Host/Provider、CLI 安装以及 headless/ACP 调用逻辑保持不变；`cordis.patch.yml` 中对旧版 `llm-pi-ai` 的版本判断保留，`dsh.engines` 与 `peerDependencies` 继续声明原兼容范围。
+- 新版浏览器界面依赖 DSH 0.3 提供的官方 locale 服务、Slot 契约与 `meta.stylesheets` 样式注入；`0.1.x` / `0.2.x` 浏览器端不再使用旧的 DOM/MutationObserver 兼容层。升级 DSH 后可获得新版界面；只使用 Host/Provider（如 headless）的场景不受影响。
+- 官方 `settings.models.sign-in` 是单占位 Slot，由官方账号登录引导占用，不用于第三方 provider 的认证方式选择；本插件按官方契约使用 `settings.models.provider-card` 扩展区呈现认证与账号管理。
 
 ## 1.5.0 更新
 
