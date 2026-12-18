@@ -284,6 +284,7 @@ export function CreditsDock({
               credits={state.credits}
               creditError={state.creditError}
               accountName={activeAccount ? accountText(activeAccount, accountL) : ""}
+              accountId={state.activeAccountId}
             />
           )
           : <span className={css.creditsText}>{creditsText}</span>)

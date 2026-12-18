@@ -363,13 +363,12 @@ export function ModelEditor({ t }: { t: WorkBuddyTranslate }) {
       )}
 
       <div className={css.saveRow}>
-        <Button variant="ghost" size="md" disabled={busy} onClick={confirmReset}>
+        <Button variant="outline"  disabled={busy} onClick={confirmReset}>
           {t("action.resetCatalog")}
         </Button>
         <Button
           type="button"
           variant="primary"
-          size="md"
           disabled={busy || models === null}
           onClick={() => { void save(); }}
         >
@@ -377,9 +376,13 @@ export function ModelEditor({ t }: { t: WorkBuddyTranslate }) {
         </Button>
       </div>
 
-      <div className={`${base.status} ${feedback?.error ? base.statusDanger : ""}`} role="status" aria-live="polite">
-        {feedback?.text ?? ""}
-      </div>
+      {feedback?.text
+        ? (
+          <div className={`${base.status} ${feedback.error ? base.statusDanger : ""}`} role="status" aria-live="polite">
+            {feedback.text}
+          </div>
+        )
+        : null}
       <ConfirmDialog t={t} request={confirm} onClose={() => { setConfirm(null); }} />
     </section>
   );

@@ -63,29 +63,31 @@
 /* The credits reading is a text trigger styled like the composer statistic
    pills: borderless at rest, filled on hover and while its dialog is open. */
 .root {
-  display: inline-flex;
-  flex: none;
   min-width: 0;
+  font-size: calc(var(--dsh-content-font-size-secondary, 13px) - 1px);
+  line-height: calc(20px + var(--dsh-content-font-delta-secondary, 0px));
+  display: inline-flex;
 }
 
 .trigger {
-  display: inline-flex;
-  align-items: center;
   box-sizing: border-box;
-  padding: 1px 8px;
-  border: none;
   border-radius: var(--dsw-radius-sm);
-  background: transparent;
+  max-width: 100%;
   color: var(--dsw-alias-label-tertiary);
   font: inherit;
-  font-size: 12px;
-  line-height: 18px;
   font-variant-numeric: tabular-nums;
+  line-height: inherit;
   white-space: nowrap;
-  cursor: pointer;
+  background: 0 0;
+  border: none;
+  gap: 6px;
+  padding: 1px 8px;
+  text-overflow: ellipsis;
+  min-width: 0;
+  overflow: hidden;
 }
 
-.trigger[aria-expanded="true"] {
+.trigger[aria-expanded='true'] {
   background: var(--dsw-alias-interactive-bg-hover);
   color: var(--dsw-alias-label-secondary);
 }
@@ -108,8 +110,9 @@
   position: fixed;
   z-index: 1100;
   box-sizing: border-box;
-  width: min(420px, calc(100vw - 24px));
-  padding: 14px;
+  --panel-padding: 14px;
+  width: min(300px, calc(100vw - 24px));
+  padding: var(--panel-padding);
   border: 0;
   border-radius: var(--dsw-radius-lg);
   background: var(--dsw-specific-menu);
@@ -131,7 +134,9 @@
   bottom: calc(anchor(top) + 8px);
   left: anchor(left);
   right: 12px;
-  position-try-fallbacks: --dsh-credit-window, --dsh-credit-opposite, --dsh-credit-wide-opposite, --dsh-credit-tall, --dsh-credit-viewport;
+  position-try-fallbacks:
+    --dsh-credit-window, --dsh-credit-opposite, --dsh-credit-wide-opposite, --dsh-credit-tall,
+    --dsh-credit-viewport;
   align-self: end;
   justify-self: start;
   height: fit-content;
@@ -139,140 +144,44 @@
   margin: 0;
 }
 
-.panelHeader {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 8px;
-}
-
 .panelTitle {
   color: var(--dsw-alias-label-primary);
-  font-size: 13px;
-  line-height: 20px;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
   font-weight: 500;
+  display: flex;
 }
-
-.dialogOwner {
+.panelTitleLabel {
+  align-items: center;
+  gap: 6px;
   min-width: 0;
+  display: inline-flex;
+}
+.panelDetails {
   color: var(--dsw-alias-label-tertiary);
-  font-size: 12px;
-  line-height: 18px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.titleRule {
-  margin-bottom: 10px;
-  border-top: 0.5px solid var(--dsw-alias-border-l2);
-}
-
-.summaryBlock {
-  margin-bottom: 12px;
-}
-
-.summaryTotal {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.summaryLabel {
-  color: var(--dsw-alias-label-secondary);
-}
-
-.summaryAmount {
-  color: var(--dsw-alias-label-primary);
-  font-size: 18px;
-  line-height: 24px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.summaryGroups {
+  grid-template-columns: minmax(76px, auto) minmax(0, 1fr);
+  gap: 6px 16px;
+  margin: 0;
   display: grid;
-  gap: 4px;
-  margin: 8px 0 0;
-  padding-top: 8px;
-  border-top: 0.5px solid var(--dsw-alias-border-l4);
 }
-
-.summaryRow {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.summaryRow dt {
-  color: var(--dsw-alias-label-tertiary);
-}
-
-.summaryRow dd {
+.panelDetails dt {
   min-width: 0;
   margin: 0;
+}
+.panelDetails dd {
   color: var(--dsw-alias-label-secondary);
   font-variant-numeric: tabular-nums;
   text-align: right;
-  white-space: nowrap;
 }
-
-.summaryEmpty {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 0.5px solid var(--dsw-alias-border-l4);
-  color: var(--dsw-alias-label-tertiary);
+.titleRule {
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+  margin-bottom: 10px;
 }
 
 .upcoming {
-  flex: none;
-  padding: 8px 10px;
-  border-radius: var(--dsw-radius-sm, 8px);
-  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary, #f97316) 12%, transparent);
   color: var(--dsw-alias-state-warn-label, #9a4b15);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.batches {
-  min-height: 0;
-  max-height: 230px;
-  margin-top: 8px;
-  overflow: auto;
-  overscroll-behavior: contain;
-}
-
-.batches:focus-visible {
-  outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
-  outline-offset: 2px;
-  border-radius: var(--dsw-radius-xs, 4px);
-}
-
-.batchItem {
-  padding: 8px 0;
-  border-bottom: 0.5px solid var(--dsw-alias-border-l4);
-}
-
-.batchItem:last-child {
-  border-bottom: 0;
-}
-
-.batchTitle {
-  color: var(--dsw-alias-label-primary);
-  font-size: 12px;
-  line-height: 18px;
-}
-
-.batchDetail {
-  display: block;
-  margin-top: 2px;
-  color: var(--dsw-alias-label-secondary);
-  font-size: 11px;
-  line-height: 16px;
+  margin-top: 10px;
 }
 
 /* Fallbacks mirror DSH stat-dialog: above trigger, below it, then inside the window. */

@@ -3,11 +3,11 @@
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px 14px;
-  border: 0.5px solid var(--dsw-alias-settings-card-stroke, var(--dsw-alias-border-l4));
-  border-radius: var(--dsw-radius-lg, 16px);
-  background: var(--dsw-alias-settings-card-fill, var(--dsw-alias-bg-layer-2));
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 0.5px solid var(--dsw-alias-settings-card-stroke, var(--dsw-alias-border-l4));
+  border-radius: 0;
+  background: transparent;
 }
 
 .body {
@@ -32,10 +32,6 @@
   font-size: 12px;
   line-height: 1.7;
   overflow-wrap: anywhere;
-}
-
-.warning {
-  color: var(--dsw-alias-state-warn-label, #9a4b15);
 }
 
 .filters {
@@ -72,9 +68,9 @@
   width: 100%;
   height: auto;
   min-width: 0;
-  min-height: 94px;
-  padding: 10px 12px;
-  border-radius: var(--dsw-radius-md);
+  min-height: 72px;
+  padding: 6px 10px;
+  border-radius: var(--dsw-radius-sm);
   text-align: left;
   white-space: normal;
 }
@@ -112,8 +108,8 @@
   display: flex;
   align-items: flex-end;
   gap: 5px;
-  min-height: 160px;
-  padding: 14px 8px 8px;
+  min-height: 132px;
+  padding: 10px 8px 6px;
   border: 0.5px solid var(--dsw-alias-border-l4);
   border-radius: var(--dsw-radius-md, 12px);
   background: var(--dsw-alias-bg-layer-1);
@@ -135,7 +131,7 @@
   justify-content: flex-end;
   flex: 1 0 18px;
   min-width: 18px;
-  height: 136px;
+  height: 112px;
 }
 
 .column:focus-visible {
@@ -159,9 +155,9 @@
 }
 
 .providers {
-  padding: 12px;
-  border: 0.5px solid var(--dsw-alias-border-l4);
-  border-radius: var(--dsw-radius-md, 12px);
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm, 8px);
   background: var(--dsw-alias-bg-layer-1);
 }
 
@@ -229,7 +225,7 @@
 }
 
 .tableScroll {
-  max-height: 380px;
+  max-height: 320px;
   margin-top: 6px;
   overflow: auto;
   border: 0.5px solid var(--dsw-alias-border-l4);
@@ -249,7 +245,7 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  padding: 10px;
+  padding: 6px 8px;
   border-bottom: 0.5px solid var(--dsw-alias-border-l4);
   background: var(--dsw-alias-bg-layer-2);
   color: var(--dsw-alias-label-primary);
@@ -258,7 +254,7 @@
 }
 
 .table td {
-  padding: 10px;
+  padding: 6px 8px;
   border-bottom: 0.5px solid var(--dsw-alias-border-l4);
   color: var(--dsw-alias-label-primary);
   overflow-wrap: anywhere;

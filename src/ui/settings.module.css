@@ -4,6 +4,19 @@
   container: workbuddy / inline-size;
 }
 
+/* DSH 0.3 renders provider-card extensions on every provider row. Follow the
+   official card's open surfaces so the WorkBuddy panel is only shown while
+   its provider is being edited (Edit, first-run setup, or add-provider draft). */
+.providerGate {
+  display: none;
+  width: 100%;
+  min-width: 0;
+}
+
+:global(:is(li[class*="rowCardOpen"], li[class*="setupCard"], [class*="addCard"])) .providerGate {
+  display: block;
+}
+
 .authCard {
   gap: 10px;
 }
@@ -23,7 +36,7 @@
 .keySourceRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
   width: 100%;
   min-width: 0;
@@ -36,7 +49,7 @@
 .keyAddRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr) auto;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
   width: 100%;
   min-width: 0;
@@ -50,7 +63,7 @@
 .tokenAccountRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
   width: 100%;
   min-width: 0;
@@ -75,7 +88,7 @@
 .accountStats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: 6px;
   width: 100%;
   min-width: 0;
 }
@@ -84,14 +97,14 @@
   display: flex;
   align-items: center;
   min-width: 0;
-  min-height: 48px;
-  padding: 8px 10px;
-  border: 0.5px solid var(--dsw-alias-settings-card-stroke, var(--dsw-alias-border-l4));
-  border-radius: var(--dsw-radius-md, 12px);
-  background: var(--dsw-alias-bg-layer-1);
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm, 8px);
+  background: var(--dsw-alias-bg-layer-3);
   color: var(--dsw-alias-label-secondary);
   font-size: 12px;
-  line-height: 1.55;
+  line-height: 18px;
   overflow-wrap: anywhere;
 }
 
@@ -109,10 +122,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 12px;
-  border: 0.5px solid var(--dsw-alias-settings-card-stroke, var(--dsw-alias-border-l4));
-  border-radius: var(--dsw-radius-md, 12px);
-  background: var(--dsw-alias-bg-module-platform, var(--dsw-alias-bg-layer-1));
+  padding: 8px 0;
+  border: 0;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: 0;
+  background: transparent;
 }
 
 .routingText {
@@ -131,15 +145,11 @@
 .statusBox {
   display: flex;
   align-items: center;
-  min-height: 32px;
-  padding: 6px 10px;
-  border: 0.5px solid var(--dsw-alias-border-l4);
-  border-radius: var(--dsw-radius-sm, 8px);
-  background: var(--dsw-alias-bg-layer-1);
-}
-
-.accountStats .statEmpty {
-  grid-column: 1 / -1;
+  min-height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
 @container workbuddy (max-width: 640px) {

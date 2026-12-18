@@ -42,6 +42,7 @@
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "check": "npm run typecheck && npm run build && node --check dist/index.js && node --check dist/cli.js && node --check dist/client.js && node --test test.js checkin.test.js usage.test.js && node dist/cli.js --self-test",
     "prepack": "npm run build"
@@ -96,6 +97,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "esbuild": "^0.28.2",
+    "prettier": "^3.10.3",
     "typescript": "^5.9.3"
   }
 }

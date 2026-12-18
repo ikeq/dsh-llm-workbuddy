@@ -23,10 +23,10 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 10px;
-  border: 1px dashed var(--dsw-alias-state-business-primary, #818cf8);
-  border-radius: var(--dsw-radius-md, 12px);
-  background: var(--dsw-alias-interactive-bg-hover);
+  padding: 8px 10px;
+  border: 0.5px solid var(--dsw-alias-border-l4);
+  border-radius: var(--dsw-radius-sm, 8px);
+  background: var(--dsw-alias-bg-layer-1);
 }
 
 .candidateList {
@@ -43,7 +43,7 @@
 }
 
 .modelCard {
-  border-left: 3px solid var(--dsw-alias-state-business-primary, #818cf8);
+  border: 0;
 }
 
 .modelHeader {
@@ -114,7 +114,7 @@
 .saveRow {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: end;
   gap: 8px;
   flex-wrap: wrap;
   padding-top: 10px;

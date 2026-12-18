@@ -10,7 +10,6 @@ import { CreditChart } from "./CreditChart.tsx";
 import { CreditDetails } from "./CreditDetails.tsx";
 import base from "../base.module.css";
 import css from "../account-overview.module.css";
-import type { CSSProperties } from "react";
 
 export function AccountOverview({
   t,
@@ -112,7 +111,6 @@ export function AccountOverview({
     ? t("overview.summaryChecked", { done: complete, eligible })
       + (records.some((account) => account.checkin?.unsupported) ? t("overview.summaryUnsupported") : "")
     : t("overview.summary");
-  const percent = eligible ? Math.round(complete / eligible * 100) : null;
   const running = busy || data?.running === true;
   const dateLabels = expiryDateLabels(t);
   const textLabels = expiryLabels(t);
@@ -121,19 +119,16 @@ export function AccountOverview({
       title: t("overview.todayCheckin"),
       value: `${complete} / ${eligible}`,
       note: t("overview.todayCheckinNote"),
-      ring: true,
     },
     {
       title: t("overview.knownBalance"),
       value: known.length ? formatCredits(total) : "—",
       note: t("overview.knownBalanceNote", { known: known.length, total: records.length }),
-      ring: false,
     },
     {
       title: t("overview.soonExpiry"),
       value: known.length ? formatCredits(soon) : "—",
       note: t("overview.soonExpiryNote"),
-      ring: false,
     },
   ];
 
@@ -153,15 +148,6 @@ export function AccountOverview({
         <div className={css.dashboard}>
           {tiles.map((tile) => (
             <div key={tile.title} className={css.tile}>
-              {tile.ring && (
-                <div
-                  className={base.progressRing}
-                  style={{ "--wb-progress": `${percent ?? 0}%` } as CSSProperties}
-                  aria-hidden="true"
-                >
-                  <span className={base.progressRingInner}>{percent === null ? "—" : `${percent}%`}</span>
-                </div>
-              )}
               <div className={css.tileText}>
                 <span className={css.tileTitle}>{tile.title}</span>
                 <strong className={css.tileValue}>{tile.value}</strong>

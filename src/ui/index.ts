@@ -8,7 +8,6 @@ import type {} from "@deepseek-ai/dsh-client-ui-conversation/client";
 import type {} from "@deepseek-ai/dsh-client-ui-session/client";
 import { NS, en, zh } from "./locales.ts";
 import { ProviderCard } from "./components/ProviderCard.tsx";
-import { PluginDetails } from "./components/PluginDetails.tsx";
 import { CreditsDock } from "./components/CreditsDock.tsx";
 import { NewSessionCredential } from "./components/NewSessionCredential.tsx";
 
@@ -32,14 +31,6 @@ export function apply(ctx: Context): void {
     key: "llm-workbuddy",
     locale: NS,
   }, ProviderCard));
-
-  ctx.slots.inject("plugins.detail.section", () => ctx.slots.register({
-    name: "plugins.detail.section",
-    id: "llm-workbuddy",
-    order: 100,
-    label: () => t("auth.heading"),
-    locale: NS,
-  }, PluginDetails));
 
   ctx.slots.inject("conversation.composer.dock", () => ctx.slots.register({
     name: "conversation.composer.dock",

@@ -327,7 +327,7 @@ test("新版 WorkBuddy 卡片通过官方 slot 提供认证入口与模型编辑
   assert.match(index, /settings\.models\.provider-card/);
   assert.match(index, /key: "llm-pi-ai"/);
   assert.match(index, /key: "llm-workbuddy"/);
-  assert.match(index, /name: "plugins\.detail\.section",\s*id: "llm-workbuddy"/);
+  assert.doesNotMatch(index, /plugins\.detail\.section/);
   assert.match(auth, /fields\.newApiKey/);
   assert.match(models, /models\.heading/);
   assert.match(bundle, /^window\.__ModuleLoader__\.load\(/);
@@ -409,7 +409,6 @@ test("插件模块名在 package.json、cordis.patch.yml 与客户端产物中�
   assert.equal(workBuddyEntry?.name, pkg.name, "cordis.patch.yml 中 llm-workbuddy 的模块名必须与 package.json 的 name 一致");
   const bundle = readFileSync(new URL("./dist/client.js", import.meta.url), "utf8");
   assert.ok(bundle.includes(`id: ${JSON.stringify(pkg.name)}`), "dist/client.js 的 ModuleLoader id 必须与 package.json 的 name 一致");
-  assert.ok(bundle.includes(`PACKAGE_NAME = ${JSON.stringify(pkg.name)}`), "dist/client.js 的 PACKAGE_NAME 必须与 package.json 的 name 一致");
 });
 
 test("客户端兼容包装 Provider 并将 WorkBuddy 用量并入统计行", () => {
@@ -418,12 +417,12 @@ test("客户端兼容包装 Provider 并将 WorkBuddy 用量并入统计行", ()
   const locales = readFileSync(new URL("./src/ui/locales.ts", import.meta.url), "utf8");
   const dock = readFileSync(new URL("./src/ui/components/CreditsDock.tsx", import.meta.url), "utf8");
   const creditDetails = readFileSync(new URL("./src/ui/components/CreditDetailsPopover.tsx", import.meta.url), "utf8");
+  const providerCard = readFileSync(new URL("./src/ui/components/ProviderCard.tsx", import.meta.url), "utf8");
+  const settingsCss = readFileSync(new URL("./src/ui/settings.module.css", import.meta.url), "utf8");
   const pending = readFileSync(new URL("./src/ui/components/NewSessionCredential.tsx", import.meta.url), "utf8");
-  const detail = readFileSync(new URL("./src/ui/components/PluginDetails.tsx", import.meta.url), "utf8");
   const bundle = readFileSync(new URL("./dist/client.js", import.meta.url), "utf8");
   const index = readFileSync(new URL("./src/dsh/runtime.ts", import.meta.url), "utf8");
   const web = readFileSync(new URL("./src/web/routes.ts", import.meta.url), "utf8");
-  const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
   assert.match(formatSource, /WORKBUDDY_PROVIDER_PATTERN/);
   assert.match(formatSource, /isModLensWorkBuddyProvider/);
   assert.match(readFileSync(new URL("./src/shared/provider.ts", import.meta.url), "utf8"), /export function isWorkBuddyProvider/);
@@ -434,7 +433,12 @@ test("客户端兼容包装 Provider 并将 WorkBuddy 用量并入统计行", ()
   assert.match(creditDetails, /aria-expanded=\{open\}/);
   assert.match(creditDetails, /role="dialog"/);
   assert.match(creditDetails, /useDismissOnOutsidePointer/);
+  assert.doesNotMatch(creditDetails, /<Tooltip|\bTooltip\b/);
   assert.doesNotMatch(creditDetails, /Modal|bigRing|ringMini|credits\.ring|creditRingBackground/);
+  assert.match(providerCard, /css\.providerGate/);
+  assert.match(providerCard, /<Settings t=\{t\}\s*\/>/);
+  assert.match(settingsCss, /\.providerGate\s*\{[^}]*display:\s*none/);
+  assert.match(settingsCss, /rowCardOpen/);
   assert.match(locales, /出现 429 时请检查视觉引擎与额度/);
   assert.match(locales, /会话级账号\/API Key/);
   assert.match(locales, /新会话默认凭证/);
@@ -449,9 +453,8 @@ test("客户端兼容包装 Provider 并将 WorkBuddy 用量并入统计行", ()
   assert.doesNotMatch(bundle, /MutationObserver/);
   assert.doesNotMatch(bundle, /!important/);
   assert.doesNotMatch(bundle, /data-composer-seat/);
-  assert.match(indexSource, /ctx\.slots\.inject\("plugins\.detail\.section"/);
-  assert.match(detail, /subject\.kind === "bundle" \|\| subject\.kind === "row"/);
-  assert.ok(detail.includes(`PACKAGE_NAME = ${JSON.stringify(pkg.name)}`));
+  assert.match(indexSource, /ctx\.slots\.inject\("settings\.models\.provider-card"/);
+  assert.doesNotMatch(indexSource, /plugins\.detail\.section/);
   assert.match(bundle, /data-workbuddy-new-session-selector/);
   assert.match(index, /const legacyAdapter = typeof adapter\.prepareCall !== "function"/);
   assert.match(index, /adapter\.prepareCall = async \(provider: string, model: string, signal\?: AbortSignal\) => \(\{/);
