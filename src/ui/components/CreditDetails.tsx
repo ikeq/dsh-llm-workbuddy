@@ -34,7 +34,7 @@ export function CreditDetails({
       >
       {list.length === 0
         ? <div className={css.detailLine}>{t("credits.batchEmpty")}</div>
-        : withChart ? <CreditChart t={t} segments={list} /> : null}
+        : null}
       {list.map((item, index) => {
         const validExpiry = typeof item.expiresAt === "number" && Number.isFinite(item.expiresAt);
         const detail = t("credits.batchDetail", {

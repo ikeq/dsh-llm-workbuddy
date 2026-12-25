@@ -45,12 +45,12 @@
 }
 
 .details {
-  margin: 4px 0;
   min-width: 0;
+  margin-bottom: -4px;
 }
 
 .detailLine {
-  padding: 5px 0;
+  padding: 4px 0;
   border-bottom: 0.5px solid var(--dsw-alias-border-l4);
   color: var(--dsw-alias-label-secondary);
   overflow-wrap: anywhere;

@@ -46,7 +46,7 @@ export async function buildAll() {
       "react",
       "react/jsx-runtime",
       "react-dom",
-      "@deepseek-ai/dsh-client-ui-primitives/client",
+      "@earendil-works/pi-ai",
     ],
     charset: "utf8",
     minify: false,

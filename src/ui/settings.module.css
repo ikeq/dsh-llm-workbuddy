@@ -4,19 +4,6 @@
   container: workbuddy / inline-size;
 }
 
-/* DSH 0.3 renders provider-card extensions on every provider row. Follow the
-   official card's open surfaces so the WorkBuddy panel is only shown while
-   its provider is being edited (Edit, first-run setup, or add-provider draft). */
-.providerGate {
-  display: none;
-  width: 100%;
-  min-width: 0;
-}
-
-:global(:is(li[class*="rowCardOpen"], li[class*="setupCard"], [class*="addCard"])) .providerGate {
-  display: block;
-}
-
 .authCard {
   gap: 10px;
 }
@@ -86,11 +73,9 @@
 }
 
 .accountStats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  width: 100%;
-  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .stat {

@@ -417,8 +417,6 @@ test("客户端兼容包装 Provider 并将 WorkBuddy 用量并入统计行", ()
   const locales = readFileSync(new URL("./src/ui/locales.ts", import.meta.url), "utf8");
   const dock = readFileSync(new URL("./src/ui/components/CreditsDock.tsx", import.meta.url), "utf8");
   const creditDetails = readFileSync(new URL("./src/ui/components/CreditDetailsPopover.tsx", import.meta.url), "utf8");
-  const providerCard = readFileSync(new URL("./src/ui/components/ProviderCard.tsx", import.meta.url), "utf8");
-  const settingsCss = readFileSync(new URL("./src/ui/settings.module.css", import.meta.url), "utf8");
   const pending = readFileSync(new URL("./src/ui/components/NewSessionCredential.tsx", import.meta.url), "utf8");
   const bundle = readFileSync(new URL("./dist/client.js", import.meta.url), "utf8");
   const index = readFileSync(new URL("./src/dsh/runtime.ts", import.meta.url), "utf8");
@@ -435,10 +433,7 @@ test("客户端兼容包装 Provider 并将 WorkBuddy 用量并入统计行", ()
   assert.match(creditDetails, /useDismissOnOutsidePointer/);
   assert.doesNotMatch(creditDetails, /<Tooltip|\bTooltip\b/);
   assert.doesNotMatch(creditDetails, /Modal|bigRing|ringMini|credits\.ring|creditRingBackground/);
-  assert.match(providerCard, /css\.providerGate/);
-  assert.match(providerCard, /<Settings t=\{t\}\s*\/>/);
-  assert.match(settingsCss, /\.providerGate\s*\{[^}]*display:\s*none/);
-  assert.match(settingsCss, /rowCardOpen/);
+  assert.match(readFileSync(new URL("./src/ui/components/ProviderCard.tsx", import.meta.url), "utf8"), /<Settings t=\{t\}\s*\/>/);
   assert.match(locales, /出现 429 时请检查视觉引擎与额度/);
   assert.match(locales, /会话级账号\/API Key/);
   assert.match(locales, /新会话默认凭证/);

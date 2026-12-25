@@ -390,9 +390,11 @@ export function AuthSection({
           </div>
           {activeAccount && (
             <div className={css.accountStats}>
-              <div className={css.stat} title={status.creditError ?? undefined}>{creditsText}</div>
-              <div className={css.stat} title={status.todayUsageError ?? undefined}>{usageText}</div>
-              <div className={`${css.stat} ${css.statExpiry}`}>{expiryStatText}</div>
+              <div className={`${statusToneClass}`} role="status" aria-live="polite">
+                {statusLine.text}
+              </div>
+              <div>{creditsText} · {usageText}</div>
+              <div className={`${css.statExpiry}`}>{expiryStatText}</div>
               <div className={css.batches}>
                 <CreditDetails t={t} segments={status.segments} withChart />
               </div>
@@ -415,10 +417,6 @@ export function AuthSection({
           label={t("hint.routingLabel")}
           disabled={busy}
         />
-      </div>
-
-      <div className={`${css.statusBox} ${base.status} ${statusToneClass}`} role="status" aria-live="polite">
-        {statusLine.text}
       </div>
       <ConfirmDialog t={t} request={confirm} onClose={() => { setConfirm(null); }} />
     </section>
